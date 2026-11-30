@@ -62,3 +62,11 @@ ros2 topic echo /veszfek_marker --once
 ## Mesterséges intelligencia (AI) használatának jelzése
 
 A projekt fejlesztése, hibakeresése, tesztelési lépéseinek összeállítása és a dokumentáció strukturálása során AI-alapú asszisztenst használtam támogatásként; a kód futtatása, ellenőrzése és a repóba történő véglegesítése saját környezetben történt.
+
+### RViz vizualizáció
+
+Aktív vészfék (közeli akadály, piros marker):
+![Aktív vészfék RViz-ben](img/rviz_veszfek_aktiv.png)
+
+Biztonságos állapot (távolabbi akadály, zöld marker):
+![Biztonságos állapot RViz-ben](img/rviz_veszfek_szabad.png)
