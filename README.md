@@ -43,19 +43,21 @@ Teszt `LaserScan` üzenet küldése és a kimenetek ellenőrzése másik termin�
 export ROS_DOMAIN_ID=73
 source /opt/ros/humble/setup.bash
 source ~/ros2_ws/install/setup.bash
-ros2 topic pub --once /scan sensor_msgs/msg/LaserScan "{header: {frame_id: 'laser'}, angle_min: -0.5, angle_max: 0.5, angle_increment: 0.1, range_min: 0.1, range_max: 10.0, ranges: [2.5, 2.5, 2.5, 2.5, 0.4, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5], intensities: []}"
+ros2 topic pub --once /scan sensor_msgs/msg/LaserScan '{header: {frame_id: "laser"}, angle_min: -0.5, angle_max: 0.5, angle_increment: 0.1, range_min: 0.1, range_max: 10.0, ranges: [2.5, 2.5, 2.5, 2.5, 0.4, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5], intensities: []}'
 ros2 topic echo /veszfek_aktiv --once
 ros2 topic echo /veszfek_marker --once
 ```
 
 ## Teszt és futási eredmények
 
+![Vészfék teszt kimenet](img/veszfek_teszt.png)
 
+![Vészfék launch és node futás](img/veszfek_futas.png)
 
 ## Források és hivatkozások
 
 - Alap csomagsablon: `sze-info/ros2_py_template` (ROS 2 Humble Python csomagsablon).
-- ROS 2 Humble dokumentáció (`rclpy`, `sensor_msgs/msg/LaserScan`, `visualization_msgs/msg/Marker`, launch rendszer): [https://docs.ros.org/en/humble/](https://docs.ros.org/en/humble/)
+- ROS 2 Humble dokumentáció (`rclpy`, `sensor_msgs/msg/LaserScan`, `visualization_msgs/msg/Marker`, launch rendszer): https://docs.ros.org/en/humble/
 
 ## Mesterséges intelligencia (AI) használatának jelzése
 
