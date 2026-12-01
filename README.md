@@ -1,59 +1,72 @@
-# `ros2_py_template` package
-ROS 2 python package.  [![Static Badge](https://img.shields.io/badge/ROS_2-Humble-34aec5)](https://docs.ros.org/en/humble/)
-## Packages and build
+# los_bz2_veszfek
 
-It is assumed that the workspace is `~/ros2_ws/`.
+Python-alapú **LiDAR vészfék és akadályfigyelő rendszer** ROS 2 Humble környezetben (`sensor_msgs/msg/LaserScan` feldolgozásával). A csomag az előre irányított látószög-tartományban vizsgálja az érvényes távolságméréseket, a legközelebbi akadály távolsága alapján kiadja a vészfék állapotot (`/veszfek_aktiv`), valamint RViz-ben megjeleníthető marker üzenetet publikál (`/veszfek_marker`).
 
-### Clone the packages
-``` r
-cd ~/ros2_ws/src
-```
-``` r
-git clone https://github.com/sze-info/ros2_py_template
-```
+## Működés és topicok
 
-### Build ROS 2 packages
-``` r
+- **Feliratkozott topic (`scan_topic`, alapértelmezett: `/scan`):** `sensor_msgs/msg/LaserScan` üzenetek fogadása.
+- **Kiadott vészfék topic (`veszfek_topic`, alapértelmezett: `/veszfek_aktiv`):** `std_msgs/msg/Bool` — `true`, ha a vizsgált látószögön belül van érvényes akadály a `veszfek_tavolsag_m` küszöbértéknél közelebb.
+- **Kiadott marker topic (`marker_topic`, alapértelmezett: `/veszfek_marker`):** `visualization_msgs/msg/Marker` — a legközelebbi észlelt akadály pozícióját jelzi (piros gömb aktív vészféknél, zöld gömb biztonságos tartományban).
+
+### Főbb node-paraméterek
+
+- `scan_topic` (`string`, alapértelmezett: `/scan`)
+- `veszfek_topic` (`string`, alapértelmezett: `/veszfek_aktiv`)
+- `marker_topic` (`string`, alapértelmezett: `/veszfek_marker`)
+- `veszfek_tavolsag_m` (`double`, alapértelmezett: `0.8`)
+- `latoszog_fok` (`double`, alapértelmezett: `30.0`, fél-látószög fokban, azaz `[-latoszog_fok, +latoszog_fok]`)
+
+## Fordítás és futtatás
+
+A workspace feltételezett helye: `~/ros2_ws`.
+
+```bash
+export ROS_DOMAIN_ID=73
+source /opt/ros/humble/setup.bash
 cd ~/ros2_ws
-```
-``` r
-colcon build --packages-select ros2_py_template --symlink-install
-```
-
-<details>
-<summary> Don't forget to source before ROS commands.</summary>
-
-``` bash
+colcon build --packages-select los_bz2_veszfek --symlink-install
 source ~/ros2_ws/install/setup.bash
 ```
-</details>
 
-``` r
-ros2 launch ros2_py_template launch_example1.launch.py
+Indítás launch fájllal (paraméterek felülírása is lehetséges):
+
+```bash
+export ROS_DOMAIN_ID=73
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch los_bz2_veszfek veszfek.launch.py veszfek_tavolsag_m:=0.8 latoszog_fok:=30.0
 ```
 
-# Delete this part if you are using it as a template
+Teszt `LaserScan` üzenet küldése és a kimenetek ellenőrzése másik terminálban:
 
-ROS 2 pacage template, to get started, use template by clicking on the Green button labeled [`Use this template`](https://github.com/sze-info/ros2_py_template/generate) / [`Create new repository`](https://github.com/sze-info/ros2_py_template/generate). 
+```bash
+export ROS_DOMAIN_ID=73
+source /opt/ros/humble/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 topic pub --once /scan sensor_msgs/msg/LaserScan '{header: {frame_id: "laser"}, angle_min: -0.5, angle_max: 0.5, angle_increment: 0.1, range_min: 0.1, range_max: 10.0, ranges: [2.5, 2.5, 2.5, 2.5, 0.4, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5], intensities: []}'
+ros2 topic echo /veszfek_aktiv --once
+ros2 topic echo /veszfek_marker --once
+```
 
-<p align="center"><img src="img/use_this_template01.png" width="60%" /></p>
+## Teszt és futási eredmények
 
+![Vészfék teszt kimenet](img/veszfek_teszt.png)
 
-Let's assume 
-- your Github username is `mycoolusername`
-- your ROS 2 repo shold be `cool_ros2_package`
+![Vészfék launch és node futás](img/veszfek_futas.png)
 
-Replace everything in the cloned repo:
+## Források és hivatkozások
 
-- `ros2_py_template` >> `cool_ros2_package` (the folder was already renamed after `Use this template`)
-- `sze-info` >> `mycoolusername`
-- find all `todo` strings and fill the blanks
+- Alap csomagsablon: `sze-info/ros2_py_template` (ROS 2 Humble Python csomagsablon).
+- ROS 2 Humble dokumentáció (`rclpy`, `sensor_msgs/msg/LaserScan`, `visualization_msgs/msg/Marker`, launch rendszer): https://docs.ros.org/en/humble/
 
-The easiest way is VS code:
+## Mesterséges intelligencia (AI) használatának jelzése
 
-<p align="center"><img src="img/replace01.png" width="90%" /></p>
+A projekt fejlesztése, hibakeresése, tesztelési lépéseinek összeállítása és a dokumentáció strukturálása során AI-alapú asszisztenst használtam támogatásként; a kód futtatása, ellenőrzése és a repóba történő véglegesítése saját környezetben történt.
 
-> [!IMPORTANT]  
-> Don't forget to rename the directory (folder) and the file too.
+### RViz vizualizáció
 
-Now `colcon build` your ROS 2 package and you can start wokring.
+Aktív vészfék (közeli akadály, piros marker):
+![Aktív vészfék RViz-ben](img/rviz_veszfek_aktiv.png)
+
+Biztonságos állapot (távolabbi akadály, zöld marker):
+![Biztonságos állapot RViz-ben](img/rviz_veszfek_szabad.png)
